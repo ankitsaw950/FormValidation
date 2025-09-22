@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Registration Form</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --success: #4cc9f0;
+      --error: #f72585;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --border-radius: 12px;
+      --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      width: 100%;
+      max-width: 500px;
+      transition: var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .form-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 28px;
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+      transition: var(--transition);
+    }
+
+    .input-container {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e1e5ee;
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      transition: var(--transition);
+      background: white;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    input.valid {
+      border-color: var(--success);
+    }
+
+    input.invalid {
+      border-color: var(--error);
+    }
+
+    .error {
+      color: var(--error);
+      font-size: 14px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(-5px);
+      transition: var(--transition);
+    }
+
+    .error.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .error-icon {
+      margin-right: 5px;
+      font-size: 16px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray);
+      font-size: 18px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .strength-meter {
+      height: 5px;
+      border-radius: 5px;
+      margin-top: 8px;
+      overflow: hidden;
+      background: #e1e5ee;
+    }
+
+    .strength-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 5px;
+      transition: var(--transition);
+    }
+
+    .strength-weak {
+      background: var(--error);
+      width: 33%;
+    }
+
+    .strength-medium {
+      background: #ff9e00;
+      width: 66%;
+    }
+
+    .strength-strong {
+      background: var(--success);
+      width: 100%;
+    }
+
+    @media (max-width: 576px) {
+      .form-container {
+        padding: 30px 20px;
+      }
+      
+      h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Create Account</h2>
+    <form id="registrationForm">
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullname">Full Name</label>
+        <div class="input-container">
+          <input type="text" id="fullname" placeholder="Enter your full name">
+        </div>
+        <div class="error" id="nameError">
+          <span class="error-icon">⚠</span>
+          <span class="error-text">Name must be at least 5 characters long.</span>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-container">
+          <input type="email" id="email" placeholder="Enter your email">
+        </div>
+        <div class="error" id="emailError">
+          <span class="error-icon">⚠</span>
+          <span class="error-text">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <div class="input-container">
+          <input type="tel" id="phone" placeholder="Enter your 10-digit phone number">
+        </div>
+        <div class="error" id="phoneError">
+          <span class="error-icon">⚠</span>
+          <span class="error-text">Enter a valid 10-digit phone number.</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-container">
+          <input type="password" id="password" placeholder="Enter password">
+          <button type="button" class="password-toggle" id="togglePassword">👁</button>
+        </div>
+        <div class="strength-meter">
+          <div class="strength-meter-fill" id="passwordStrength"></div>
+        </div>
+        <div class="error" id="passwordError">
+          <span class="error-icon">⚠</span>
+          <span class="error-text">Password is not strong enough.</span>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-container">
+          <input type="password" id="confirmPassword" placeholder="Confirm password">
+          <button type="button" class="password-toggle" id="toggleConfirmPassword">👁</button>
+        </div>
+        <div class="error" id="confirmError">
+          <span class="error-icon">⚠</span>
+          <span class="error-text">Passwords do not match.</span>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Register</button>
+    </form>
+  </div>
+
+  <script>
+    // Get form and input elements
+    const form = document.getElementById('registrationForm');
+    const fullname = document.getElementById('fullname');
+    const email = document.getElementById('email');
+    const phone = document.getElementById('phone');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const togglePassword = document.getElementById('togglePassword');
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const passwordStrength = document.getElementById('passwordStrength');
+
+    // Error display elements
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const phoneError = document.getElementById('phoneError');
+    const passwordError = document.getElementById('passwordError');
+    const confirmError = document.getElementById('confirmError');
+
+    // Utility function to clear error messages
+    function clearErrors() {
+      const errors = document.querySelectorAll('.error');
+      errors.forEach(error => {
+        error.classList.remove('show');
+      });
+      
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.classList.remove('invalid');
+        input.classList.remove('valid');
+      });
+    }
+
+    // Show error function
+    function showError(inputElement, errorElement) {
+      inputElement.classList.add('invalid');
+      inputElement.classList.remove('valid');
+      errorElement.classList.add('show');
+    }
+
+    // Show success state
+    function showSuccess(inputElement) {
+      inputElement.classList.add('valid');
+      inputElement.classList.remove('invalid');
+    }
+
+    // Password strength indicator
+    function checkPasswordStrength(password) {
+      let strength = 0;
+      
+      // Length check
+      if (password.length >= 8) strength += 1;
+      
+      // Contains lowercase
+      if (/[a-z]/.test(password)) strength += 1;
+      
+      // Contains uppercase
+      if (/[A-Z]/.test(password)) strength += 1;
+      
+      // Contains numbers
+      if (/[0-9]/.test(password)) strength += 1;
+      
+      // Contains special characters
+      if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+      
+      // Update strength meter
+      passwordStrength.className = 'strength-meter-fill';
+      
+      if (strength <= 2) {
+        passwordStrength.classList.add('strength-weak');
+      } else if (strength <= 4) {
+        passwordStrength.classList.add('strength-medium');
+      } else {
+        passwordStrength.classList.add('strength-strong');
+      }
+    }
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+      password.setAttribute('type', type);
+      this.textContent = type === 'password' ? '👁' : '🔒';
+    });
+
+    toggleConfirmPassword.addEventListener('click', function() {
+      const type = confirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+      confirmPassword.setAttribute('type', type);
+      this.textContent = type === 'password' ? '👁' : '🔒';
+    });
+
+    // Real-time validation
+    fullname.addEventListener('input', function() {
+      if (this.value.trim().length >= 5) {
+        showSuccess(this);
+        nameError.classList.remove('show');
+      } else {
+        showError(this, nameError);
+      }
+    });
+
+    email.addEventListener('input', function() {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (emailRegex.test(this.value.trim())) {
+        showSuccess(this);
+        emailError.classList.remove('show');
+      } else {
+        showError(this, emailError);
+      }
+    });
+
+    phone.addEventListener('input', function() {
+      const phoneRegex = /^\d{10}$/;
+      if (phoneRegex.test(this.value.trim()) && this.value !== "123456789") {
+        showSuccess(this);
+        phoneError.classList.remove('show');
+      } else {
+        showError(this, phoneError);
+      }
+    });
+
+    password.addEventListener('input', function() {
+      checkPasswordStrength(this.value);
+      
+      if (this.value.length >= 8 && 
+          this.value.toLowerCase() !== "password" && 
+          this.value.toLowerCase() !== fullname.value.trim().toLowerCase()) {
+        showSuccess(this);
+        passwordError.classList.remove('show');
+      } else {
+        showError(this, passwordError);
+      }
+    });
+
+    confirmPassword.addEventListener('input', function() {
+      if (this.value === password.value && password.value.length > 0) {
+        showSuccess(this);
+        confirmError.classList.remove('show');
+      } else {
+        showError(this, confirmError);
+      }
+    });
+
+    // Event Listener for form submit
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevent actual form submission
+      clearErrors();
+
+      let valid = true;
+      const nameValue = fullname.value.trim();
+      const emailValue = email.value.trim();
+      const phoneValue = phone.value.trim();
+      const passwordValue = password.value.trim();
+      const confirmValue = confirmPassword.value.trim();
+
+      // Validation: Full Name
+      if (nameValue.length < 5) {
+        showError(fullname, nameError);
+        valid = false;
+      }
+
+      // Validation: Email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailValue)) {
+        showError(email, emailError);
+        valid = false;
+      }
+
+      // Validation: Phone Number
+      const phoneRegex = /^\d{10}$/;
+      if (phoneValue === "123456789" || !phoneRegex.test(phoneValue)) {
+        showError(phone, phoneError);
+        valid = false;
+      }
+
+      // Validation: Password
+      if (
+        passwordValue.length < 8 || 
+        passwordValue.toLowerCase() === "password" || 
+        passwordValue.toLowerCase() === nameValue.toLowerCase()
+      ) {
+        showError(password, passwordError);
+        valid = false;
+      }
+
+      // Validation: Confirm Password
+      if (passwordValue !== confirmValue) {
+        showError(confirmPassword, confirmError);
+        valid = false;
+      }
+
+      // If all validations pass
+      if (valid) {
+        // Create success message
+        const successMessage = document.createElement('div');
+        successMessage.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: #4BB543;
+          color: white;
+          padding: 15px 25px;
+          border-radius: 8px;
+          box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+          z-index: 1000;
+          animation: slideIn 0.5s ease;
+        `;
+        successMessage.innerHTML = `
+          <div style="display: flex; align-items: center;">
+            <span style="font-size: 24px; margin-right: 10px;">✓</span>
+            <span>Registration Successful!</span>
+          </div>
+        `;
+        document.body.appendChild(successMessage);
+        
+        // Remove message after 3 seconds
+        setTimeout(() => {
+          successMessage.style.animation = 'slideOut 0.5s ease';
+          setTimeout(() => {
+            document.body.removeChild(successMessage);
+          }, 500);
+        }, 3000);
+        
+        form.reset();
+        passwordStrength.className = 'strength-meter-fill';
+        
+        // Reset all input styles
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+          input.classList.remove('valid');
+          input.classList.remove('invalid');
+        });
+      }
+    });
+
+    // Add CSS for success message animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
